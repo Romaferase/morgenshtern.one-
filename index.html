@@ -1,286 +1,1379 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MORGENSHTERN.ONE — Музика</title>
+  <title>MORGENSHTERN.ONE</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d0f14; color: #f3f4f6; padding-bottom: 120px; }
-    header { background: #151922; padding: 18px 16px; border-bottom: 1px solid #232936; position: sticky; top: 0; z-index: 10; }
-    .container { max-width: 900px; margin: 0 auto; padding: 0 14px; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    .logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; color: #22c55e; }
-    .search-box { flex: 1; min-width: 220px; }
+    :root {
+      --bg-speed: 18s;
+      --bg-opacity: 0.9;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --card-bg: rgba(18, 22, 32, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: #090b10;
+      padding-bottom: 132px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .live-bg {
+      position: fixed;
+      inset: -25%;
+      z-index: -2;
+      opacity: var(--bg-opacity);
+      background:
+        radial-gradient(circle at 20% 25%, rgba(124, 58, 237, 0.45), transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(14, 165, 233, 0.38), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.32), transparent 50%),
+        linear-gradient(125deg, #090b10, #111625, #0b1718, #140f24);
+      background-size: 200% 200%;
+      animation: bgShift var(--bg-speed) ease-in-out infinite alternate;
+      filter: blur(28px);
+    }
+
+    .live-bg.calm {
+      background:
+        radial-gradient(circle at 25% 30%, rgba(56, 189, 248, 0.25), transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(34, 197, 94, 0.22), transparent 50%),
+        linear-gradient(135deg, #090b10, #101520, #0c1218);
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; transform: scale(1) rotate(0deg); }
+      50% { background-position: 100% 50%; transform: scale(1.05) rotate(1.5deg); }
+      100% { background-position: 50% 100%; transform: scale(1) rotate(-1deg); }
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(13, 17, 26, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .burger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .burger-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 180px;
+    }
+
     .search-box input {
-      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #2c3445;
-      background: #0d0f14; color: #fff; font-size: 14px; outline: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(9, 11, 16, 0.75);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
     }
-    .search-box input:focus { border-color: #22c55e; }
-    .genres { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .genres {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
     .genre-btn {
-      background: #1a202c; color: #cbd5e1; border: 1px solid #2d3748;
-      padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      color: #d1d5db;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .genre-btn.active { background: #22c55e; color: #09110c; border-color: #22c55e; font-weight: 600; }
-    .track-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+
+    .genre-btn.active {
+      background: var(--accent);
+      color: #06120a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .track-card {
-      background: #151922; border: 1px solid #232936; border-radius: 14px;
-      padding: 12px; display: flex; align-items: center; gap: 12px; transition: 0.2s;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.2s, transform 0.2s;
     }
-    .track-card.playing, .track-card.highlighted { border-color: #22c55e; background: #18221e; }
-    .cover { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; background: #232936; flex-shrink: 0; }
-    .track-info { flex: 1; min-width: 0; }
-    .track-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-artist { font-size: 13px; color: #94a3b8; margin-top: 2px; }
-    .track-genre { display: inline-block; font-size: 11px; color: #22c55e; margin-top: 4px; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .track-card.playing,
+    .track-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+
+    .track-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #1f2937;
+      flex-shrink: 0;
+    }
+
+    .track-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .track-genre {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(34, 197, 94, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
     .btn {
-      border: none; border-radius: 9px; padding: 8px 11px; font-size: 13px;
-      font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    .btn-play { background: #22c55e; color: #07130b; }
-    .btn-dl { background: #252c3b; color: #e2e8f0; }
-    .btn-share { background: #1e293b; color: #93c5fd; }
+
+    .btn-play {
+      background: var(--accent);
+      color: #06120a;
+    }
+
+    .btn-dl {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .btn-share {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .btn-edit {
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+    }
+
+    /* На мобилках кнопки уходят отдельной строкой вниз и никогда не наезжают на текст */
+    @media (max-width: 640px) {
+      .track-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+      }
+
+      .btn {
+        padding: 9px 8px;
+        font-size: 12px;
+      }
+    }
+
+    /* Боковое меню слева */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(350px, 88vw);
+      background: rgba(14, 18, 28, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06120a;
+      border-color: var(--accent);
+    }
+
+    .panel-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-section.active {
+      display: flex;
+    }
+
+    .card-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      width: fit-content;
+    }
+
+    .badge.admin {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(9, 11, 16, 0.85);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .admin-track-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 12px;
+    }
+
+    .admin-track-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Контакты в самом низу слева */
+    .drawer-contacts {
+      border-top: 1px solid var(--border);
+      background: rgba(9, 12, 20, 0.95);
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    .contacts-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .contact-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .contact-link:hover {
+      color: var(--accent);
+    }
+
+    /* Нижний плеер */
     .player {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #12161f;
-      border-top: 1px solid #262e3d; padding: 10px 14px; z-index: 20;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(12, 16, 25, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
     }
-    .player-inner { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
-    .player-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .now-playing { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .controls { display: flex; align-items: center; gap: 8px; }
-    .ctrl-btn { background: #222938; color: #fff; border: none; border-radius: 8px; padding: 7px 11px; cursor: pointer; font-weight: 700; }
-    .ctrl-btn.main { background: #22c55e; color: #07130b; }
-    .progress-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; }
-    input[type="range"] { flex: 1; accent-color: #22c55e; cursor: pointer; }
+
+    .player-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .now-playing {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .ctrl-btn.main {
+      background: var(--accent);
+      color: #06120a;
+      border-color: var(--accent);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .vol-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 95px;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .toast {
-      position: fixed; top: 75px; right: 16px; background: #22c55e; color: #07130b;
-      padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px;
-      opacity: 0; pointer-events: none; transition: 0.25s; z-index: 50;
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 60;
+      background: var(--accent);
+      color: #06120a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: 0.2s;
     }
-    .toast.show { opacity: 1; }
-    .empty { text-align: center; color: #94a3b8; padding: 30px 0; }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+    }
   </style>
 </head>
 <body>
+  <div class="live-bg" id="liveBg"></div>
 
-<header>
-  <div class="container top-bar">
-    <div class="logo">MORGENSHTERN.ONE</div>
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Пошук треку або виконавця..." />
-    </div>
-  </div>
-</header>
-
-<main class="container">
-  <div class="genres" id="genreFilters"></div>
-  <div class="track-list" id="trackList"></div>
-</main>
-
-<div class="toast" id="toast">Посилання скопійовано!</div>
-
-<div class="player">
-  <div class="player-inner">
-    <div class="player-top">
-      <div class="now-playing" id="nowPlaying">Оберіть трек для відтворення</div>
-      <div class="controls">
-        <button class="ctrl-btn" id="prevBtn">⏮</button>
-        <button class="ctrl-btn main" id="playPauseBtn">▶</button>
-        <button class="ctrl-btn" id="nextBtn">⏭</button>
+  <header>
+    <div class="container top-bar">
+      <button class="burger-btn" id="burgerBtn" aria-label="Menu">☰</button>
+      <div class="logo">MORGENSHTERN.ONE</div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск трека, артиста или жанра..." />
       </div>
     </div>
-    <div class="progress-row">
-      <span id="curTime">0:00</span>
-      <input type="range" id="seekBar" value="0" min="0" max="100" />
-      <span id="durTime">0:00</span>
-    </div>
-  </div>
-</div>
+  </header>
 
-<audio id="audio"></audio>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <div class="drawer-header">
+        <strong id="menuTitle">Меню</strong>
+        <button class="close-btn" id="closeDrawerBtn">✕</button>
+      </div>
 
-<script>
-  // === ТУТ ТИ ДОДАЄШ І РЕДАГУЄШ СВОЇ ТРЕКИ ===
-  const TRACKS = [
-    {
-      id: "1",
-      title: "Demo Beat 1",
-      artist: "Artist One",
-      genre: "Rap",
-      coverUrl: "https://picsum.photos/seed/music1/200",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-    },
-    {
-      id: "2",
-      title: "Night Drive",
-      artist: "Phonk Maker",
-      genre: "Phonk",
-      coverUrl: "https://picsum.photos/seed/music2/200",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
-    },
-    {
-      id: "3",
-      title: "Chill Vibes",
-      artist: "LoFi Studio",
-      genre: "Chill",
-      coverUrl: "https://picsum.photos/seed/music3/200",
-      audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
-    }
-  ];
+      <div class="drawer-tabs">
+        <button class="tab-btn active" data-tab="profile" id="tabProfile">Профиль</button>
+        <button class="tab-btn" data-tab="settings" id="tabSettings">Настройки</button>
+        <button class="tab-btn" data-tab="lang" id="tabLang">Язык</button>
+      </div>
 
-  const audio = document.getElementById("audio");
-  const trackListEl = document.getElementById("trackList");
-  const genreFiltersEl = document.getElementById("genreFilters");
-  const searchInput = document.getElementById("searchInput");
-  const nowPlayingEl = document.getElementById("nowPlaying");
-  const playPauseBtn = document.getElementById("playPauseBtn");
-  const prevBtn = document.getElementById("prevBtn");
-  const nextBtn = document.getElementById("nextBtn");
-  const seekBar = document.getElementById("seekBar");
-  const curTimeEl = document.getElementById("curTime");
-  const durTimeEl = document.getElementById("durTime");
-  const toastEl = document.getElementById("toast");
-
-  let currentIndex = -1;
-  let activeGenre = "Усі";
-  let filteredTracks = [...TRACKS];
-
-  function formatTime(sec) {
-    if (!isFinite(sec)) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60).toString().padStart(2, "0");
-    return `${m}:${s}`;
-  }
-
-  function showToast(text) {
-    toastEl.textContent = text;
-    toastEl.classList.add("show");
-    setTimeout(() => toastEl.classList.remove("show"), 2200);
-  }
-
-  function renderGenres() {
-    const genres = ["Усі", ...new Set(TRACKS.map(t => t.genre))];
-    genreFiltersEl.innerHTML = genres.map(g => `
-      <button class="genre-btn ${g === activeGenre ? "active" : ""}" onclick="setGenre('${g}')">${g}</button>
-    `).join("");
-  }
-
-  function setGenre(genre) {
-    activeGenre = genre;
-    renderGenres();
-    filterTracks();
-  }
-
-  function filterTracks() {
-    const q = searchInput.value.trim().toLowerCase();
-    filteredTracks = TRACKS.filter(t => {
-      const matchGenre = activeGenre === "Усі" || t.genre === activeGenre;
-      const matchQuery = t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
-      return matchGenre && matchQuery;
-    });
-    renderTracks();
-  }
-
-  function renderTracks() {
-    if (!filteredTracks.length) {
-      trackListEl.innerHTML = `<div class="empty">Нічого не знайдено</div>`;
-      return;
-    }
-    const urlTrackId = new URLSearchParams(window.location.search).get("track");
-    trackListEl.innerHTML = filteredTracks.map((track) => {
-      const realIndex = TRACKS.findIndex(t => t.id === track.id);
-      const isPlaying = realIndex === currentIndex && !audio.paused;
-      const isShared = urlTrackId === track.id;
-      return `
-        <div class="track-card ${realIndex === currentIndex ? "playing" : ""} ${isShared ? "highlighted" : ""}" id="track-${track.id}">
-          <img class="cover" src="${track.coverUrl}" alt="cover" />
-          <div class="track-info">
-            <div class="track-title">${track.title}</div>
-            <div class="track-artist">${track.artist}</div>
-            <span class="track-genre">#${track.genre}</span>
+      <!-- Профиль и админка -->
+      <div class="panel-section active" id="section-profile">
+        <div class="card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="roleLabel">Статус:</span>
+            <span class="badge" id="roleBadge">Гость</span>
           </div>
-          <div class="actions">
-            <button class="btn btn-play" onclick="toggleTrack(${realIndex})">${isPlaying ? "⏸ Пауза" : "▶ Слухати"}</button>
-            <a class="btn btn-dl" href="${track.audioUrl}" download="${track.artist} - ${track.title}.mp3" target="_blank">⬇ Скачати</a>
-            <button class="btn btn-share" onclick="shareTrack('${track.id}')">🔗 Поділитися</button>
+
+          <div id="guestBox">
+            <div class="field">
+              <label for="adminPassInput" id="passLabel">Пароль администратора</label>
+              <input type="password" id="adminPassInput" placeholder="admin123" />
+            </div>
+            <button class="btn btn-play" id="loginBtn" style="margin-top:8px; width:100%;">Войти как админ</button>
+          </div>
+
+          <div id="adminBox" style="display:none; flex-direction:column; gap:10px;">
+            <button class="btn btn-dl" id="logoutBtn">Выйти из админки</button>
+
+            <hr style="border:none; border-top:1px solid var(--border);" />
+            <strong id="addEditTitle">Добавить трек</strong>
+
+            <div class="field">
+              <label for="trackTitleInput" id="lblTitle">Название</label>
+              <input type="text" id="trackTitleInput" placeholder="Night Drift" />
+            </div>
+            <div class="field">
+              <label for="trackArtistInput" id="lblArtist">Исполнитель</label>
+              <input type="text" id="trackArtistInput" placeholder="Artist" />
+            </div>
+            <div class="field">
+              <label for="trackGenreInput" id="lblGenre">Жанр</label>
+              <input type="text" id="trackGenreInput" placeholder="Phonk" />
+            </div>
+            <div class="field">
+              <label for="trackCoverInput" id="lblCover">Ссылка на обложку (URL)</label>
+              <input type="url" id="trackCoverInput" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="trackAudioInput" id="lblAudio">Ссылка на аудио (MP3 URL)</label>
+              <input type="url" id="trackAudioInput" placeholder="https://.../track.mp3" />
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-play" id="saveTrackBtn" style="flex:1;">Сохранить трек</button>
+              <button class="btn btn-dl" id="cancelEditBtn" style="display:none;">Отмена</button>
+            </div>
+
+            <button class="btn btn-share" id="exportCodeBtn" style="width:100%;">Скопировать код списка треків</button>
+
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;" id="adminTracksList"></div>
           </div>
         </div>
-      `;
-    }).join("");
-  }
+      </div>
 
-  function toggleTrack(index) {
-    if (currentIndex === index) {
+      <!-- Настройки -->
+      <div class="panel-section" id="section-settings">
+        <div class="card-box">
+          <div class="switch-row">
+            <label for="autoplayToggle" id="lblAutoplay">Автопереход на следующий трек</label>
+            <input type="checkbox" id="autoplayToggle" checked />
+          </div>
+
+          <div class="field">
+            <label for="bgStyleSelect" id="lblBgStyle">Живой фон</label>
+            <select id="bgStyleSelect">
+              <option value="neon">Неоновый градиент (плавный)</option>
+              <option value="fast">Динамичный градиент</option>
+              <option value="calm">Спокойный градиент</option>
+              <option value="off">Без анимации</option>
+            </select>
+          </div>
+
+          <button class="btn btn-danger" id="resetLocalBtn">Сбросить локальные данные</button>
+        </div>
+      </div>
+
+      <!-- Выбор языка -->
+      <div class="panel-section" id="section-lang">
+        <div class="card-box">
+          <label id="lblLangChoose" style="font-size:13px; color:var(--muted);">Выберите язык интерфейса:</label>
+          <button class="btn btn-play" id="langRuBtn">🇷🇺 Русский</button>
+          <button class="btn btn-dl" id="langEnBtn">🇬🇧 English</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Контактные данные в самом низу слева -->
+    <div class="drawer-contacts">
+      <div class="contacts-title" id="contactsTitle">Контактные данные</div>
+      <div class="contact-links">
+        <a class="contact-link" id="contactTg" href="#" target="_blank" rel="noopener">✈ Telegram</a>
+        <a class="contact-link" id="contactMail" href="#">✉ Email</a>
+        <a class="contact-link" id="contactIg" href="#" target="_blank" rel="noopener">📷 Instagram</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="container">
+    <div class="genres" id="genreFilters"></div>
+    <div class="track-list" id="trackList"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="player">
+    <div class="player-inner">
+      <div class="player-top">
+        <div class="now-playing" id="nowPlaying">Выберите трек для воспроизведения</div>
+        <div class="player-controls">
+          <button class="ctrl-btn" id="prevBtn">⏮</button>
+          <button class="ctrl-btn main" id="playPauseBtn">▶</button>
+          <button class="ctrl-btn" id="nextBtn">⏭</button>
+        </div>
+      </div>
+      <div class="progress-row">
+        <span id="curTime">0:00</span>
+        <input type="range" id="seekBar" value="0" min="0" max="100" />
+        <span id="durTime">0:00</span>
+        <div class="vol-box">
+          <span>🔊</span>
+          <input type="range" id="volBar" value="85" min="0" max="100" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio"></audio>
+
+  <script>
+    // === НАСТРОЙКИ АДМИНА И КОНТАКТОВ ===
+    const ADMIN_PASSWORD = "admin123";
+
+    const CONTACTS = {
+      telegram: "https://t.me/your_username",
+      email: "mailto:contact@example.com",
+      instagram: "https://instagram.com/your_username"
+    };
+
+    // === БАЗОВЫЙ СПИСОК ТРЕКОВ ===
+    const DEFAULT_TRACKS = [
+      {
+        id: "1",
+        title: "Demo Beat 1",
+        artist: "Artist One",
+        genre: "Rap",
+        coverUrl: "https://picsum.photos/seed/morg1/200",
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+      },
+      {
+        id: "2",
+        title: "Night Drive",
+        artist: "Phonk Maker",
+        genre: "Phonk",
+        coverUrl: "https://picsum.photos/seed/morg2/200",
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+      },
+      {
+        id: "3",
+        title: "Chill Vibes",
+        artist: "LoFi Studio",
+        genre: "Chill",
+        coverUrl: "https://picsum.photos/seed/morg3/200",
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+      }
+    ];
+
+    const I18N = {
+      ru: {
+        searchPlaceholder: "Поиск трека, артиста или жанра...",
+        allGenres: "Все",
+        menuTitle: "Меню",
+        tabProfile: "Профиль",
+        tabSettings: "Настройки",
+        tabLang: "Язык",
+        statusPrefix: "Статус:",
+        guest: "Гость",
+        admin: "Админ",
+        passLabel: "Пароль администратора",
+        loginBtn: "Войти как админ",
+        logoutBtn: "Выйти из админки",
+        addTrack: "Добавить трек",
+        editTrack: "Редактировать трек",
+        lblTitle: "Название",
+        lblArtist: "Исполнитель",
+        lblGenre: "Жанр",
+        lblCover: "Ссылка на обложку (URL)",
+        lblAudio: "Ссылка на аудио (MP3 URL)",
+        saveTrack: "Сохранить трек",
+        cancelEdit: "Отмена",
+        exportCode: "Скопировать код списка треков",
+        lblAutoplay: "Автопереход на следующий трек",
+        lblBgStyle: "Живой фон",
+        bgNeon: "Неоновый градиент (плавный)",
+        bgFast: "Динамичный градиент",
+        bgCalm: "Спокойный градиент",
+        bgOff: "Без анимации",
+        resetLocal: "Сбросить локальные данные",
+        langChoose: "Выберите язык интерфейса:",
+        contactsTitle: "Контактные данные",
+        chooseTrack: "Выберите трек для воспроизведения",
+        play: "Слушать",
+        pause: "Пауза",
+        download: "Скачать",
+        share: "Поделиться",
+        empty: "Ничего не найдено",
+        linkCopied: "Ссылка скопирована",
+        codeCopied: "Код списка треков скопирован",
+        wrongPass: "Неверный пароль",
+        adminLogged: "Вход выполнен",
+        fillFields: "Заполните название, исполнителя и ссылку на аудио",
+        trackSaved: "Трек сохранён",
+        trackDeleted: "Трек удалён",
+        dataReset: "Локальные данные сброшены"
+      },
+      en: {
+        searchPlaceholder: "Search track, artist, or genre...",
+        allGenres: "All",
+        menuTitle: "Menu",
+        tabProfile: "Profile",
+        tabSettings: "Settings",
+        tabLang: "Language",
+        statusPrefix: "Status:",
+        guest: "Guest",
+        admin: "Admin",
+        passLabel: "Admin password",
+        loginBtn: "Login as admin",
+        logoutBtn: "Logout",
+        addTrack: "Add track",
+        editTrack: "Edit track",
+        lblTitle: "Title",
+        lblArtist: "Artist",
+        lblGenre: "Genre",
+        lblCover: "Cover URL",
+        lblAudio: "Audio URL (MP3)",
+        saveTrack: "Save track",
+        cancelEdit: "Cancel",
+        exportCode: "Copy tracks list code",
+        lblAutoplay: "Autoplay next track",
+        lblBgStyle: "Live background",
+        bgNeon: "Neon gradient (smooth)",
+        bgFast: "Dynamic gradient",
+        bgCalm: "Calm gradient",
+        bgOff: "Static (no animation)",
+        resetLocal: "Reset local data",
+        langChoose: "Choose interface language:",
+        contactsTitle: "Contact info",
+        chooseTrack: "Select a track to play",
+        play: "Play",
+        pause: "Pause",
+        download: "Download",
+        share: "Share",
+        empty: "Nothing found",
+        linkCopied: "Link copied",
+        codeCopied: "Tracks code copied",
+        wrongPass: "Wrong password",
+        adminLogged: "Logged in as admin",
+        fillFields: "Fill in title, artist, and audio URL",
+        trackSaved: "Track saved",
+        trackDeleted: "Track deleted",
+        dataReset: "Local data reset"
+      }
+    };
+
+    const STORAGE_KEYS = {
+      tracks: "morg_tracks_v1",
+      lang: "morg_lang_v1",
+      admin: "morg_admin_v1",
+      autoplay: "morg_autoplay_v1",
+      bgStyle: "morg_bg_v1"
+    };
+
+    function loadTracks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.tracks);
+        if (!raw) return DEFAULT_TRACKS.map(t => ({ ...t }));
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_TRACKS.map(t => ({ ...t }));
+      } catch {
+        return DEFAULT_TRACKS.map(t => ({ ...t }));
+      }
+    }
+
+    let tracks = loadTracks();
+    let lang = localStorage.getItem(STORAGE_KEYS.lang) === "en" ? "en" : "ru";
+    let isAdmin = localStorage.getItem(STORAGE_KEYS.admin) === "1";
+    let autoplay = localStorage.getItem(STORAGE_KEYS.autoplay) !== "0";
+    let bgStyle = localStorage.getItem(STORAGE_KEYS.bgStyle) || "neon";
+    let activeGenre = "ALL";
+    let currentIndex = -1;
+    let editingId = null;
+
+    const audio = document.getElementById("audio");
+    const liveBg = document.getElementById("liveBg");
+    const burgerBtn = document.getElementById("burgerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const drawer = document.getElementById("drawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const searchInput = document.getElementById("searchInput");
+    const genreFiltersEl = document.getElementById("genreFilters");
+    const trackListEl = document.getElementById("trackList");
+    const nowPlayingEl = document.getElementById("nowPlaying");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const seekBar = document.getElementById("seekBar");
+    const volBar = document.getElementById("volBar");
+    const curTimeEl = document.getElementById("curTime");
+    const durTimeEl = document.getElementById("durTime");
+    const toastEl = document.getElementById("toast");
+
+    function t(key) {
+      return I18N[lang][key] || I18N.ru[key] || key;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function saveTracks() {
+      localStorage.setItem(STORAGE_KEYS.tracks, JSON.stringify(tracks));
+    }
+
+    function applyBgStyle() {
+      liveBg.classList.remove("calm");
+      liveBg.style.animation = "";
+      liveBg.style.opacity = "0.9";
+
+      if (bgStyle === "neon") {
+        liveBg.style.setProperty("--bg-speed", "18s");
+      } else if (bgStyle === "fast") {
+        liveBg.style.setProperty("--bg-speed", "8s");
+      } else if (bgStyle === "calm") {
+        liveBg.classList.add("calm");
+        liveBg.style.setProperty("--bg-speed", "24s");
+      } else if (bgStyle === "off") {
+        liveBg.style.animation = "none";
+        liveBg.style.opacity = "0.55";
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      searchInput.placeholder = t("searchPlaceholder");
+      document.getElementById("menuTitle").textContent = t("menuTitle");
+      document.getElementById("tabProfile").textContent = t("tabProfile");
+      document.getElementById("tabSettings").textContent = t("tabSettings");
+      document.getElementById("tabLang").textContent = t("tabLang");
+      document.getElementById("roleLabel").textContent = t("statusPrefix");
+      document.getElementById("roleBadge").textContent = isAdmin ? t("admin") : t("guest");
+      document.getElementById("roleBadge").className = isAdmin ? "badge admin" : "badge";
+      document.getElementById("passLabel").textContent = t("passLabel");
+      document.getElementById("loginBtn").textContent = t("loginBtn");
+      document.getElementById("logoutBtn").textContent = t("logoutBtn");
+      document.getElementById("addEditTitle").textContent = editingId ? t("editTrack") : t("addTrack");
+      document.getElementById("lblTitle").textContent = t("lblTitle");
+      document.getElementById("lblArtist").textContent = t("lblArtist");
+      document.getElementById("lblGenre").textContent = t("lblGenre");
+      document.getElementById("lblCover").textContent = t("lblCover");
+      document.getElementById("lblAudio").textContent = t("lblAudio");
+      document.getElementById("saveTrackBtn").textContent = t("saveTrack");
+      document.getElementById("cancelEditBtn").textContent = t("cancelEdit");
+      document.getElementById("exportCodeBtn").textContent = t("exportCode");
+      document.getElementById("lblAutoplay").textContent = t("lblAutoplay");
+      document.getElementById("lblBgStyle").textContent = t("lblBgStyle");
+
+      const bgSelect = document.getElementById("bgStyleSelect");
+      bgSelect.options[0].textContent = t("bgNeon");
+      bgSelect.options[1].textContent = t("bgFast");
+      bgSelect.options[2].textContent = t("bgCalm");
+      bgSelect.options[3].textContent = t("bgOff");
+
+      document.getElementById("resetLocalBtn").textContent = t("resetLocal");
+      document.getElementById("lblLangChoose").textContent = t("langChoose");
+      document.getElementById("contactsTitle").textContent = t("contactsTitle");
+
+      if (currentIndex === -1) {
+        nowPlayingEl.textContent = t("chooseTrack");
+      }
+
+      renderGenres();
+      renderTracks();
+      renderAdminTracks();
+    }
+
+    function openDrawer(open) {
+      drawer.classList.toggle("open", open);
+      drawerBackdrop.classList.toggle("open", open);
+    }
+
+    burgerBtn.onclick = () => openDrawer(true);
+    closeDrawerBtn.onclick = () => openDrawer(false);
+    drawerBackdrop.onclick = () => openDrawer(false);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") openDrawer(false);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`section-${btn.dataset.tab}`).classList.add("active");
+      };
+    });
+
+    function syncAdminUI() {
+      document.getElementById("guestBox").style.display = isAdmin ? "none" : "block";
+      document.getElementById("adminBox").style.display = isAdmin ? "flex" : "none";
+      applyLanguage();
+    }
+
+    document.getElementById("loginBtn").onclick = () => {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === ADMIN_PASSWORD) {
+        isAdmin = true;
+        localStorage.setItem(STORAGE_KEYS.admin, "1");
+        document.getElementById("adminPassInput").value = "";
+        syncAdminUI();
+        showToast(t("adminLogged"));
+      } else {
+        showToast(t("wrongPass"));
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      isAdmin = false;
+      editingId = null;
+      localStorage.setItem(STORAGE_KEYS.admin, "0");
+      syncAdminUI();
+    };
+
+    function clearTrackForm() {
+      editingId = null;
+      document.getElementById("trackTitleInput").value = "";
+      document.getElementById("trackArtistInput").value = "";
+      document.getElementById("trackGenreInput").value = "";
+      document.getElementById("trackCoverInput").value = "";
+      document.getElementById("trackAudioInput").value = "";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      document.getElementById("addEditTitle").textContent = t("addTrack");
+    }
+
+    document.getElementById("cancelEditBtn").onclick = clearTrackForm;
+
+    document.getElementById("saveTrackBtn").onclick = () => {
+      const title = document.getElementById("trackTitleInput").value.trim();
+      const artist = document.getElementById("trackArtistInput").value.trim();
+      const genre = document.getElementById("trackGenreInput").value.trim() || "Music";
+      const coverUrl = document.getElementById("trackCoverInput").value.trim() || `https://picsum.photos/seed/${Date.now()}/200`;
+      const audioUrl = document.getElementById("trackAudioInput").value.trim();
+
+      if (!title || !artist || !audioUrl) {
+        showToast(t("fillFields"));
+        return;
+      }
+
+      if (editingId) {
+        tracks = tracks.map(tr => tr.id === editingId ? { ...tr, title, artist, genre, coverUrl, audioUrl } : tr);
+      } else {
+        tracks.unshift({
+          id: String(Date.now()),
+          title,
+          artist,
+          genre,
+          coverUrl,
+          audioUrl
+        });
+      }
+
+      saveTracks();
+      clearTrackForm();
+      renderGenres();
+      renderTracks();
+      renderAdminTracks();
+      showToast(t("trackSaved"));
+    };
+
+    window.startEditTrack = function(id) {
+      const tr = tracks.find(item => item.id === id);
+      if (!tr) return;
+      editingId = tr.id;
+      document.getElementById("trackTitleInput").value = tr.title;
+      document.getElementById("trackArtistInput").value = tr.artist;
+      document.getElementById("trackGenreInput").value = tr.genre;
+      document.getElementById("trackCoverInput").value = tr.coverUrl;
+      document.getElementById("trackAudioInput").value = tr.audioUrl;
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("addEditTitle").textContent = t("editTrack");
+    };
+
+    window.deleteTrackById = function(id) {
+      tracks = tracks.filter(item => item.id !== id);
+      saveTracks();
+      renderGenres();
+      renderTracks();
+      renderAdminTracks();
+      showToast(t("trackDeleted"));
+    };
+
+    function renderAdminTracks() {
+      const box = document.getElementById("adminTracksList");
+      if (!box) return;
+      box.innerHTML = tracks.map(tr => `
+        <div class="admin-track-item">
+          <span>${tr.artist} — ${tr.title}</span>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button class="btn btn-edit" style="padding:4px 7px; font-size:11px;" onclick="startEditTrack('${tr.id}')">✎</button>
+            <button class="btn btn-danger" style="padding:4px 7px; font-size:11px;" onclick="deleteTrackById('${tr.id}')">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("exportCodeBtn").onclick = () => {
+      const code = `const DEFAULT_TRACKS = ${JSON.stringify(tracks, null, 2)};`;
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      showToast(t("codeCopied"));
+    };
+
+    const autoplayToggle = document.getElementById("autoplayToggle");
+    autoplayToggle.checked = autoplay;
+    autoplayToggle.onchange = () => {
+      autoplay = autoplayToggle.checked;
+      localStorage.setItem(STORAGE_KEYS.autoplay, autoplay ? "1" : "0");
+    };
+
+    const bgStyleSelect = document.getElementById("bgStyleSelect");
+    bgStyleSelect.value = bgStyle;
+    bgStyleSelect.onchange = () => {
+      bgStyle = bgStyleSelect.value;
+      localStorage.setItem(STORAGE_KEYS.bgStyle, bgStyle);
+      applyBgStyle();
+    };
+
+    document.getElementById("resetLocalBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEYS.tracks);
+      localStorage.removeItem(STORAGE_KEYS.autoplay);
+      localStorage.removeItem(STORAGE_KEYS.bgStyle);
+      tracks = loadTracks();
+      autoplay = true;
+      bgStyle = "neon";
+      autoplayToggle.checked = true;
+      bgStyleSelect.value = "neon";
+      activeGenre = "ALL";
+      applyBgStyle();
+      renderGenres();
+      renderTracks();
+      renderAdminTracks();
+      showToast(t("dataReset"));
+    };
+
+    document.getElementById("langRuBtn").onclick = () => {
+      lang = "ru";
+      localStorage.setItem(STORAGE_KEYS.lang, "ru");
+      applyLanguage();
+    };
+
+    document.getElementById("langEnBtn").onclick = () => {
+      lang = "en";
+      localStorage.setItem(STORAGE_KEYS.lang, "en");
+      applyLanguage();
+    };
+
+    document.getElementById("contactTg").href = CONTACTS.telegram;
+    document.getElementById("contactMail").href = CONTACTS.email;
+    document.getElementById("contactIg").href = CONTACTS.instagram;
+
+    function getFilteredTracks() {
+      const q = searchInput.value.trim().toLowerCase();
+      return tracks.filter(tr => {
+        const matchGenre = activeGenre === "ALL" || tr.genre.toLowerCase() === activeGenre.toLowerCase();
+        const matchQuery =
+          !q ||
+          tr.title.toLowerCase().includes(q) ||
+          tr.artist.toLowerCase().includes(q) ||
+          tr.genre.toLowerCase().includes(q);
+        return matchGenre && matchQuery;
+      });
+    }
+
+    function renderGenres() {
+      const uniqueGenres = [...new Set(tracks.map(tr => tr.genre).filter(Boolean))];
+      const items = [{ key: "ALL", label: t("allGenres") }, ...uniqueGenres.map(g => ({ key: g, label: g }))];
+      genreFiltersEl.innerHTML = items.map(item => `
+        <button class="genre-btn ${activeGenre === item.key ? "active" : ""}" onclick="selectGenre('${item.key.replace(/'/g, "\\'")}')">
+          ${item.label}
+        </button>
+      `).join("");
+    }
+
+    window.selectGenre = function(genreKey) {
+      activeGenre = genreKey;
+      renderGenres();
+      renderTracks();
+    };
+
+    function renderTracks() {
+      const list = getFilteredTracks();
+      if (!list.length) {
+        trackListEl.innerHTML = `<div class="empty">${t("empty")}</div>`;
+        return;
+      }
+
+      const sharedId = new URLSearchParams(window.location.search).get("track");
+
+      trackListEl.innerHTML = list.map(tr => {
+        const realIdx = tracks.findIndex(x => x.id === tr.id);
+        const isCurrent = realIdx === currentIndex;
+        const isPlaying = isCurrent && !audio.paused;
+        const isShared = sharedId === tr.id;
+
+        return `
+          <div class="track-card ${isCurrent ? "playing" : ""} ${isShared ? "highlighted" : ""}" id="track-${tr.id}">
+            <div class="track-main">
+              <img class="cover" src="${tr.coverUrl}" alt="${tr.title}" onerror="this.src='https://picsum.photos/seed/fallback/200'" />
+              <div class="track-info">
+                <div class="track-title">${tr.title}</div>
+                <div class="track-artist">${tr.artist}</div>
+                <span class="track-genre">#${tr.genre}</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-play" onclick="togglePlay(${realIdx})">
+                ${isPlaying ? `⏸ ${t("pause")}` : `▶ ${t("play")}`}
+              </button>
+              <a class="btn btn-dl" href="${tr.audioUrl}" download="${tr.artist} - ${tr.title}.mp3" target="_blank" rel="noopener">
+                ⬇ ${t("download")}
+              </a>
+              <button class="btn btn-share" onclick="shareTrack('${tr.id}')">
+                🔗 ${t("share")}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.togglePlay = function(index) {
+      if (index < 0 || index >= tracks.length) return;
+      if (currentIndex === index) {
+        if (audio.paused) audio.play();
+        else audio.pause();
+      } else {
+        currentIndex = index;
+        const tr = tracks[currentIndex];
+        audio.src = tr.audioUrl;
+        nowPlayingEl.textContent = `${tr.artist} — ${tr.title}`;
+        audio.play();
+      }
+      renderTracks();
+      playPauseBtn.textContent = audio.paused ? "▶" : "⏸";
+    };
+
+    window.shareTrack = function(id) {
+      const url = `${window.location.origin}${window.location.pathname}?track=${encodeURIComponent(id)}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(url);
+      showToast(t("linkCopied"));
+    };
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    playPauseBtn.onclick = () => {
+      if (currentIndex === -1 && tracks.length) return window.togglePlay(0);
       if (audio.paused) audio.play();
       else audio.pause();
-    } else {
-      currentIndex = index;
-      const track = TRACKS[currentIndex];
-      audio.src = track.audioUrl;
-      nowPlayingEl.textContent = `${track.artist} — ${track.title}`;
-      audio.play();
+    };
+
+    prevBtn.onclick = () => {
+      if (!tracks.length) return;
+      const idx = currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1;
+      window.togglePlay(idx);
+    };
+
+    nextBtn.onclick = () => {
+      if (!tracks.length) return;
+      const idx = currentIndex >= tracks.length - 1 ? 0 : currentIndex + 1;
+      window.togglePlay(idx);
+    };
+
+    audio.onplay = () => {
+      playPauseBtn.textContent = "⏸";
+      renderTracks();
+    };
+
+    audio.onpause = () => {
+      playPauseBtn.textContent = "▶";
+      renderTracks();
+    };
+
+    audio.onended = () => {
+      if (autoplay && tracks.length) {
+        nextBtn.onclick();
+      } else {
+        playPauseBtn.textContent = "▶";
+        renderTracks();
+      }
+    };
+
+    audio.ontimeupdate = () => {
+      curTimeEl.textContent = formatTime(audio.currentTime);
+      durTimeEl.textContent = formatTime(audio.duration);
+      if (audio.duration) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+      }
+    };
+
+    seekBar.oninput = () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+    };
+
+    audio.volume = volBar.value / 100;
+    volBar.oninput = () => {
+      audio.volume = volBar.value / 100;
+    };
+
+    searchInput.oninput = renderTracks;
+
+    // Старт
+    applyBgStyle();
+    syncAdminUI();
+
+    const sharedTrackId = new URLSearchParams(window.location.search).get("track");
+    if (sharedTrackId) {
+      const targetEl = document.getElementById(`track-${sharedTrackId}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     }
-    updateUI();
-  }
-
-  function shareTrack(id) {
-    const shareUrl = `${window.location.origin}${window.location.pathname}?track=${id}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl);
-    }
-    showToast("Посилання на трек скопійовано!");
-  }
-
-  function updateUI() {
-    playPauseBtn.textContent = audio.paused ? "▶" : "⏸";
-    renderTracks();
-  }
-
-  playPauseBtn.onclick = () => {
-    if (currentIndex === -1 && TRACKS.length) return toggleTrack(0);
-    if (audio.paused) audio.play();
-    else audio.pause();
-    updateUI();
-  };
-
-  prevBtn.onclick = () => {
-    if (!TRACKS.length) return;
-    const nextIdx = currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1;
-    toggleTrack(nextIdx);
-  };
-
-  nextBtn.onclick = () => {
-    if (!TRACKS.length) return;
-    const nextIdx = currentIndex >= TRACKS.length - 1 ? 0 : currentIndex + 1;
-    toggleTrack(nextIdx);
-  };
-
-  audio.ontimeupdate = () => {
-    curTimeEl.textContent = formatTime(audio.currentTime);
-    durTimeEl.textContent = formatTime(audio.duration);
-    if (audio.duration) seekBar.value = (audio.currentTime / audio.duration) * 100;
-  };
-
-  audio.onended = () => nextBtn.onclick();
-  audio.onplay = updateUI;
-  audio.onpause = updateUI;
-
-  seekBar.oninput = () => {
-    if (audio.duration) audio.currentTime = (seekBar.value / 100) * audio.duration;
-  };
-
-  searchInput.oninput = filterTracks;
-
-  renderGenres();
-  renderTracks();
-
-  const sharedId = new URLSearchParams(window.location.search).get("track");
-  if (sharedId) {
-    const el = document.getElementById(`track-${sharedId}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-</script>
+  </script>
 </body>
 </html>
