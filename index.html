@@ -273,7 +273,6 @@
       color: #fde047;
     }
 
-    /* На мобилках кнопки уходят отдельной строкой вниз и никогда не наезжают на текст */
     @media (max-width: 640px) {
       .track-card {
         flex-direction: column;
@@ -293,7 +292,6 @@
       }
     }
 
-    /* Боковое меню слева */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -461,7 +459,6 @@
       white-space: nowrap;
     }
 
-    /* Контакты в самом низу слева */
     .drawer-contacts {
       border-top: 1px solid var(--border);
       background: rgba(9, 12, 20, 0.95);
@@ -496,7 +493,6 @@
       color: var(--accent);
     }
 
-    /* Нижний плеер */
     .player {
       position: fixed;
       bottom: 0;
@@ -684,7 +680,7 @@
               <button class="btn btn-dl" id="cancelEditBtn" style="display:none;">Отмена</button>
             </div>
 
-            <button class="btn btn-share" id="exportCodeBtn" style="width:100%;">Скопировать код списка треків</button>
+            <button class="btn btn-share" id="exportCodeBtn" style="width:100%;">Скопировать код списка треков</button>
 
             <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;" id="adminTracksList"></div>
           </div>
@@ -763,7 +759,7 @@
     </div>
   </div>
 
-  <audio id="audio"></audio>
+  <audio id="audio" preload="metadata"></audio>
 
   <script>
     // === НАСТРОЙКИ АДМИНА И КОНТАКТОВ ===
@@ -779,6 +775,14 @@
     const DEFAULT_TRACKS = [
       {
         id: "1",
+        title: "Cvetok",
+        artist: "MORGENSHTERN",
+        genre: "Rap",
+        coverUrl: "https://picsum.photos/seed/cvetok/200",
+        audioUrl: "https://romaferase.github.io/morgenshtern.one-/Morgenshtern_Cvetok.mp3"
+      },
+      {
+        id: "2",
         title: "Demo Beat 1",
         artist: "Artist One",
         genre: "Rap",
@@ -786,7 +790,7 @@
         audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
       },
       {
-        id: "2",
+        id: "3",
         title: "Night Drive",
         artist: "Phonk Maker",
         genre: "Phonk",
@@ -794,7 +798,7 @@
         audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
       },
       {
-        id: "3",
+        id: "4",
         title: "Chill Vibes",
         artist: "LoFi Studio",
         genre: "Chill",
@@ -849,7 +853,8 @@
         fillFields: "Заполните название, исполнителя и ссылку на аудио",
         trackSaved: "Трек сохранён",
         trackDeleted: "Трек удалён",
-        dataReset: "Локальные данные сброшены"
+        dataReset: "Локальные данные сброшены",
+        audioError: "Ошибка воспроизведения трека"
       },
       en: {
         searchPlaceholder: "Search track, artist, or genre...",
@@ -896,12 +901,13 @@
         fillFields: "Fill in title, artist, and audio URL",
         trackSaved: "Track saved",
         trackDeleted: "Track deleted",
-        dataReset: "Local data reset"
+        dataReset: "Local data reset",
+        audioError: "Track playback error"
       }
     };
 
     const STORAGE_KEYS = {
-      tracks: "morg_tracks_v1",
+      tracks: "morg_tracks_v2",
       lang: "morg_lang_v1",
       admin: "morg_admin_v1",
       autoplay: "morg_autoplay_v1",
@@ -954,7 +960,7 @@
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
-      setTimeout(() => toastEl.classList.remove("show"), 2000);
+      setTimeout(() => toastEl.classList.remove("show"), 2200);
     }
 
     function saveTracks() {
@@ -1278,18 +1284,38 @@
 
     window.togglePlay = function(index) {
       if (index < 0 || index >= tracks.length) return;
+      const tr = tracks[index];
+
       if (currentIndex === index) {
-        if (audio.paused) audio.play();
-        else audio.pause();
+        if (audio.paused) {
+          audio.play().catch(() => {
+            nowPlayingEl.textContent = `${t("audioError")}: ${tr.artist} — ${tr.title}`;
+            showToast(t("audioError"));
+          });
+        } else {
+          audio.pause();
+        }
       } else {
         currentIndex = index;
-        const tr = tracks[currentIndex];
         audio.src = tr.audioUrl;
+        audio.load();
         nowPlayingEl.textContent = `${tr.artist} — ${tr.title}`;
-        audio.play();
+        audio.play().catch(() => {
+          nowPlayingEl.textContent = `${t("audioError")}: ${tr.artist} — ${tr.title}`;
+          showToast(t("audioError"));
+        });
       }
       renderTracks();
       playPauseBtn.textContent = audio.paused ? "▶" : "⏸";
+    };
+
+    audio.onerror = () => {
+      if (currentIndex >= 0 && tracks[currentIndex]) {
+        const tr = tracks[currentIndex];
+        nowPlayingEl.textContent = `${t("audioError")}: ${tr.artist} — ${tr.title}`;
+      }
+      playPauseBtn.textContent = "▶";
+      renderTracks();
     };
 
     window.shareTrack = function(id) {
